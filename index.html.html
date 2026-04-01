@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skilling Up — Injection Plastique</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #0EA5E9;
+    --blue-dark: #0369A1;
+    --blue-light: #E0F2FE;
+    --navy: #0F172A;
+    --slate: #475569;
+    --muted: #94A3B8;
+    --border: #E2E8F0;
+    --bg: #F8FAFC;
+    --white: #FFFFFF;
+    --yellow: #EAB308;
+    --green: #10B981;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; }
+  .logo-wrap { display: flex; align-items: flex-end; gap: 10px; }
+  .logo-bars { display: flex; align-items: flex-end; gap: 3px; }
+  .logo-bars span { display: block; border-radius: 2px; background: var(--blue); }
+  .logo-bars span:nth-child(1) { width: 6px; height: 14px; opacity: 0.4; }
+  .logo-bars span:nth-child(2) { width: 6px; height: 20px; opacity: 0.7; }
+  .logo-bars span:nth-child(3) { width: 6px; height: 28px; }
+  .logo-text { font-size: 17px; font-weight: 700; color: var(--navy); letter-spacing: -0.5px; }
+  .logo-text span { color: var(--blue); font-weight: 300; }
+  .nav { display: flex; gap: 28px; }
+  .nav a { font-size: 13px; color: var(--muted); text-decoration: none; font-weight: 500; transition: color 0.2s; }
+  .nav a:hover, .nav a.active { color: var(--blue); }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 52px 40px 44px;
+  }
+  .hero-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
+  .hero-left { flex: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--blue-light); color: var(--blue-dark);
+    font-size: 11px; font-weight: 600; padding: 5px 12px;
+    border-radius: 20px; margin-bottom: 18px; letter-spacing: 0.5px;
+    font-family: 'DM Mono', monospace;
+  }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); display: block; }
+  .hero h1 { font-size: 36px; font-weight: 700; color: var(--navy); line-height: 1.2; margin-bottom: 10px; letter-spacing: -1px; }
+  .hero h1 em { font-style: normal; color: var(--blue); }
+  .hero p { font-size: 14px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; max-width: 480px; }
+  .sites { display: flex; gap: 6px; flex-wrap: wrap; }
+  .site-tag {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--slate); font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .hero-right { display: flex; gap: 12px; }
+  .stat-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 22px; text-align: center; min-width: 90px;
+  }
+  .stat-val { font-size: 28px; font-weight: 700; color: var(--blue); font-family: 'DM Mono', monospace; }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── MAIN CONTENT ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 36px 40px; display: flex; flex-direction: column; gap: 32px; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 10px; font-weight: 700; color: var(--muted);
+    letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── CARDS ── */
+  .cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { border-color: var(--blue); box-shadow: 0 4px 20px rgba(14,165,233,0.08); }
+  .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .card-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ic-cyan { background: #E0F2FE; }
+  .ic-blue { background: #EFF6FF; }
+  .ic-green { background: #ECFDF5; }
+  .ic-yellow { background: #FEFCE8; }
+  .ic-red { background: #FEF2F2; }
+  .ic-purple { background: #F5F3FF; }
+  .card h3 { font-size: 14px; font-weight: 700; color: var(--navy); }
+  .card p { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-primary {
+    background: var(--blue); color: white; border: none;
+    padding: 8px 18px; border-radius: 8px; font-size: 12px;
+    font-weight: 600; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-outline {
+    background: white; color: var(--slate); border: 1px solid var(--border);
+    padding: 8px 18px; border-radius: 8px; font-size: 12px;
+    font-weight: 500; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* ── PDF SECTION ── */
+  .pdf-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .pdf-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .pdf-item:last-child { border-bottom: none; }
+  .pdf-item:hover { background: var(--bg); }
+  .pdf-left { display: flex; align-items: center; gap: 12px; }
+  .pdf-badge {
+    background: #FEF2F2; color: #EF4444; font-size: 10px;
+    font-weight: 700; padding: 3px 8px; border-radius: 5px;
+    border: 1px solid #FECACA; font-family: 'DM Mono', monospace;
+  }
+  .pdf-title { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .pdf-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .link-btn {
+    font-size: 12px; color: var(--blue); font-weight: 600;
+    text-decoration: none; display: flex; align-items: center; gap-4px;
+    transition: color 0.2s;
+  }
+  .link-btn:hover { color: var(--blue-dark); }
+
+  /* ── POWER BI ── */
+  .pbi-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 26px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: border-color 0.2s;
+  }
+  .pbi-card:hover { border-color: var(--yellow); }
+  .pbi-left { display: flex; align-items: center; gap: 16px; }
+  .pbi-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: #FEFCE8; display: flex; align-items: center; justify-content: center;
+  }
+  .pbi-title { font-size: 14px; font-weight: 700; color: var(--navy); }
+  .pbi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .btn-pbi {
+    background: var(--yellow); color: #1A1000; border: none;
+    padding: 10px 24px; border-radius: 8px; font-size: 13px;
+    font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.2s;
+  }
+  .btn-pbi:hover { opacity: 0.85; }
+  .btn-pbi.disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  
+
+  /* ── FORMATION ── */
+  .formation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .formation-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; text-align: center;
+    cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s;
+    text-decoration: none; color: inherit;
+    display: block;
+  }
+  .formation-card:hover { border-color: var(--blue); box-shadow: 0 4px 16px rgba(14,165,233,0.08); }
+  .formation-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+  }
+  .formation-card h4 { font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .formation-card p { font-size: 11px; color: var(--muted); }
+  .coming-soon {
+    font-size: 9px; background: var(--bg); color: var(--muted);
+    padding: 2px 7px; border-radius: 8px; border: 1px solid var(--border);
+    display: inline-block; margin-top: 6px; font-family: 'DM Mono', monospace;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--navy); color: var(--muted);
+    text-align: center; padding: 20px 40px;
+    font-size: 12px; margin-top: 20px;
+  }
+  .footer span { color: var(--blue); }
+
+  /* SVG icons inline */
+  svg { display: block; }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-wrap">
+      <div class="logo-bars">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="logo-text">Skilling<span>Up</span></div>
+    </div>
+  </div>
+  <nav class="nav">
+    <a href="#" class="active">Accueil</a>
+    <a href="#formulaires">Formulaires</a>
+    <a href="#referentiel">Référentiel</a>
+    <a href="#powerbi">Power BI</a>
+    <a href="#formation">Formation</a>
+  </nav>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-badge">Injection Plastique · 2026</div>
+      <h1>Évaluation des compétences<br><em>techniques TL</em></h1>
+      <p>Plateforme de digitalisation de l'évaluation des compétences — Renault Group · Service Process Injection Plastique</p>
+      <div class="sites">
+        <span class="site-tag">UGB</span>
+        <span class="site-tag">RTR</span>
+        <span class="site-tag">VLL</span>
+        <span class="site-tag">RTA</span>
+        <span class="site-tag">TNG</span>
+        <span class="site-tag">RNTBCI</span>
+        <span class="site-tag">RTK</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="stat-card">
+        <div class="stat-val">7</div>
+        <div class="stat-label">Sites</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">8</div>
+        <div class="stat-label">Skills</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">1–4</div>
+        <div class="stat-label">Échelle</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- FORMULAIRES -->
+  <div id="formulaires">
+    <div class="section-label">Formulaires</div>
+    <div class="cards-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon ic-cyan">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <rect x="3" y="2" width="14" height="16" rx="3" stroke="#0EA5E9" stroke-width="1.5"/>
+              <path d="M6 7h8M6 10h8M6 13h5" stroke="#0EA5E9" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Auto-évaluation TL</h3>
+        </div>
+        <p>Auto-évaluation du Team Leader sur les 8 compétences techniques d'injection plastique — niveaux TL et Team.<br><span style='color:#94A3B8; font-size:11px;'>Bilingue EN/FR</span></p>
+        <div class="btn-row">
+          <a href="https://forms.office.com/Pages/ResponsePage.aspx?id=7ruw1tl8YE285kpntUPirnRUXfjB9dxHkc1wB3a8OqNUM1JJQUxBMVZOMEMxT1ZJV1pGTVhWWjdWMS4u" target="_blank" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3M2 10v2h10v-2" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Remplir le formulaire
+          </a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon ic-blue">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="6" r="3.5" stroke="#2563EB" stroke-width="1.5"/>
+              <path d="M3 18c0-3.866 3.134-7 7-7s7 3.134 7 7" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>TL Reassessment</h3>
+        </div>
+        <p>Réévaluation par le Manager des niveaux TL et Team sur les 8 compétences, sur la base de l'auto-évaluation soumise.<br><span style='color:#94A3B8; font-size:11px;'>Bilingue EN/FR</span></p>
+        <div class="btn-row">
+          <a href="https://forms.office.com/Pages/ResponsePage.aspx?id=7ruw1tl8YE285kpntUPirnRUXfjB9dxHkc1wB3a8OqNURFhWTzc0MTJUQThTQVhXOUdPSDVKOFNIWS4u" target="_blank" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3M2 10v2h10v-2" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Remplir le formulaire
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOALS -->
+  <div id="goals">
+    <div class="section-label">Objectifs — Goals</div>
+    <div class="card" style="display:flex; align-items:center; justify-content:space-between; padding:20px 24px;">
+      <div>
+        <div style="font-size:14px; font-weight:700; color:#0F172A;">Fichier Goals 2026</div>
+        <div style="font-size:12px; color:#94A3B8; margin-top:3px;">Objectifs TL &amp; Team par site et compétence · Goal Now / Goal Want to Be</div>
+      </div>
+      <a href="#" id="goals-link" target="_blank" class="btn-outline" style="font-size:12px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="#475569" stroke-width="1.3"/><path d="M4 4h6M4 7h6M4 10h4" stroke="#475569" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Ouvrir fichier Goals
+      </a>
+    </div>
+  </div>
+
+  <!-- RÉFÉRENTIEL -->
+  <div id="referentiel">
+    <div class="section-label">Référentiel des compétences</div>
+    <div class="pdf-card">
+      <div class="pdf-item">
+        <div class="pdf-left">
+          <span class="pdf-badge">PDF</span>
+          <div>
+            <div class="pdf-title">Skills Reference Guide</div>
+            <div class="pdf-sub">English version · 2026</div>
+          </div>
+        </div>
+        <a href="Skilling_Up_Skills_Reference_EN.pdf" target="_blank" class="link-btn">Ouvrir →</a>
+      </div>
+      <div class="pdf-item">
+        <div class="pdf-left">
+          <span class="pdf-badge">PDF</span>
+          <div>
+            <div class="pdf-title">Référentiel des Compétences</div>
+            <div class="pdf-sub">Version française · 2026</div>
+          </div>
+        </div>
+        <a href="Skilling_Up_Referentiel_Competences_FR.pdf" target="_blank" class="link-btn">Ouvrir →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- POWER BI -->
+  <div id="powerbi">
+    <div class="section-label">Dashboard Power BI</div>
+    <div class="pbi-card">
+      <div class="pbi-left">
+        <div class="pbi-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+            <rect x="3" y="13" width="5" height="10" rx="1.5" fill="#EAB308"/>
+            <rect x="10" y="8" width="5" height="15" rx="1.5" fill="#EAB308" opacity="0.7"/>
+            <rect x="17" y="3" width="5" height="20" rx="1.5" fill="#EAB308" opacity="0.45"/>
+          </svg>
+        </div>
+        <div>
+          <div class="pbi-title">Tableau de bord — Analyse des compétences</div>
+          <div class="pbi-sub">Suivi par site · Écarts auto-éval vs reassessment · Progression Goals</div>
+        </div>
+      </div>
+      <button class="btn-pbi disabled" disabled>Bientôt disponible</button>
+    </div>
+  </div>
+
+  
+
+  <!-- FORMATION -->
+  <div id="formation">
+    <div class="section-label">Formation</div>
+    <div class="formation-grid">
+      <a href="#" class="formation-card">
+        <div class="formation-icon ic-blue" style="border-radius:10px;">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="3" width="16" height="16" rx="3" stroke="#2563EB" stroke-width="1.5"/><path d="M7 11h8M7 7h8M7 15h5" stroke="#2563EB" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Mold</h4>
+        <span class="coming-soon">bientôt</span>
+        
+      </a>
+      <a href="#" class="formation-card">
+        <div class="formation-icon ic-cyan" style="border-radius:10px;">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="7" stroke="#0EA5E9" stroke-width="1.5"/><path d="M11 7v4l3 2" stroke="#0EA5E9" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Capacity</h4>
+        <span class="coming-soon">bientôt</span>
+        
+      </a>
+      <a href="#" class="formation-card">
+        <div class="formation-icon ic-green" style="border-radius:10px;">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 18c0-5 3-9 7-9s7 4 7 9" stroke="#10B981" stroke-width="1.5" stroke-linecap="round"/><circle cx="11" cy="6" r="3" stroke="#10B981" stroke-width="1.5"/></svg>
+        </div>
+        <h4>Injection Process</h4>
+        <span class="coming-soon">bientôt</span>
+        
+      </a>
+      <a href="#" class="formation-card">
+        <div class="formation-icon ic-purple" style="border-radius:10px;">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 14l4-4 4 4 6-8" stroke="#7C3AED" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h4>Rheology</h4>
+        <span class="coming-soon">bientôt</span>
+        
+      </a>
+      <a href="#" class="formation-card">
+        <div class="formation-icon ic-yellow" style="border-radius:10px;">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="4" y="8" width="14" height="10" rx="2" stroke="#EAB308" stroke-width="1.5"/><path d="M8 8V6a3 3 0 016 0v2" stroke="#EAB308" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Raw Materials</h4>
+        <span class="coming-soon">bientôt</span>
+        
+      </a>
+      <a href="#" class="formation-card">
+        <div class="formation-icon ic-red" style="border-radius:10px;">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#EF4444" stroke-width="1.5"/><rect x="12" y="3" width="7" height="7" rx="1.5" stroke="#EF4444" stroke-width="1.5"/><rect x="3" y="12" width="7" height="7" rx="1.5" stroke="#EF4444" stroke-width="1.5"/><rect x="12" y="12" width="7" height="7" rx="1.5" stroke="#EF4444" stroke-width="1.5"/></svg>
+        </div>
+        <h4>Geometry</h4>
+        <span class="coming-soon">bientôt</span>
+        
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Skilling Up · <span>Injection Plastique</span> · Service Process Injection Plastique · Renault Group · 2026
+</div>
+
+</body>
+</html>
